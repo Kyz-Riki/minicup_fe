@@ -22,21 +22,24 @@ export default defineConfig(({ mode }) => {
       })
     : undefined;
 
+  const proxyOptions = {
+    target: apiTarget,
+    changeOrigin: true,
+    secure: false,
+    agent: proxyAgent,
+    headers: {
+      Host: proxyHost,
+    },
+  };
+
   return {
     plugins: [react()],
     server: {
       port: 5173,
       host: true,
       proxy: {
-        '/api/minicup': {
-          target: apiTarget,
-          changeOrigin: true,
-          secure: false,
-          agent: proxyAgent,
-          headers: {
-            Host: proxyHost,
-          },
-        },
+        '/api/minicup': proxyOptions,
+        '/web': proxyOptions,
       },
     },
   };

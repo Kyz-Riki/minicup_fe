@@ -26,15 +26,15 @@ function MatchRowCard({ match, onSelectMatch }) {
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
           {match.stage === 'knockout' && match.knockout_round_label ? (
-            <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-amber-300">
+            <span className="rounded-md bg-olive-900 px-2 py-0.5 text-[11px] font-bold text-gold-300">
               {match.knockout_round_label}
             </span>
           ) : match.pool_name ? (
-            <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-800 border border-teal-200">
+            <span className="rounded-md border border-gold-300 bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-900">
               {match.pool_name}
             </span>
           ) : (
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+            <span className="rounded-md bg-cream-200 px-2 py-0.5 text-[11px] font-bold text-olive-700">
               Ronde {match.round_number}
             </span>
           )}
@@ -100,8 +100,8 @@ function MatchRowCard({ match, onSelectMatch }) {
             <span
               className={`inline-block min-w-[82px] rounded-xl px-3.5 py-1 text-base font-black tabular-nums ${
                 match.state === 'in_progress'
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-slate-900 text-white'
+                  ? 'bg-crimson-700 text-white'
+                  : 'bg-olive-900 text-gold-100'
               }`}
             >
               {match.score_display}
@@ -216,7 +216,7 @@ export default function MatchesView({
   return (
     <div className="space-y-5">
       {/* Filters & Search Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-cream-300 bg-cream-50 p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {[
             { id: 'all', label: `Semua (${matches.length})` },
@@ -231,9 +231,9 @@ export default function MatchesView({
               className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
                 stateFilter === item.id
                   ? item.id === 'in_progress'
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-crimson-700 text-white'
+                    : 'bg-olive-900 text-gold-100'
+                  : 'bg-cream-200/80 text-olive-800 hover:bg-cream-300'
               }`}
             >
               {item.label}
@@ -242,7 +242,7 @@ export default function MatchesView({
 
           {showStageFilter && (
             <>
-              <span className="mx-1 hidden h-4 w-px bg-slate-200 sm:inline-block" />
+              <span className="mx-1 hidden h-4 w-px bg-cream-300 sm:inline-block" />
               {[
                 { id: 'all', label: 'Semua Babak' },
                 { id: 'group', label: 'Pool / Liga' },
@@ -254,8 +254,8 @@ export default function MatchesView({
                   onClick={() => onChangeStageFilter(st.id)}
                   className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
                     stageFilter === st.id
-                      ? 'bg-teal-700 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-crimson-700 text-white'
+                      : 'bg-cream-200/80 text-olive-800 hover:bg-cream-300'
                   }`}
                 >
                   {st.label}
@@ -267,13 +267,13 @@ export default function MatchesView({
 
         {/* Instant Search */}
         <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-olive-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onChangeSearchQuery(e.target.value)}
             placeholder="Cari nama peserta, pool, meja..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-cream-300 bg-white py-2 pl-9 pr-8 text-xs font-medium text-olive-950 placeholder:text-olive-400 focus:border-olive-700 focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -301,16 +301,16 @@ export default function MatchesView({
         groupedByDiv.map((group) => (
           <div
             key={group.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-sm"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3">
+            <div className="flex items-center justify-between border-b border-cream-300 bg-cream-100 px-5 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-lg bg-teal-700 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                <span className="rounded-lg bg-crimson-700 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                   KELAS
                 </span>
-                <h3 className="text-base font-extrabold text-slate-900">{group.name}</h3>
+                <h3 className="text-base font-extrabold text-olive-950">{group.name}</h3>
               </div>
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-600 border border-slate-200">
+              <span className="rounded-full border border-cream-300 bg-white px-2.5 py-0.5 text-xs font-bold text-olive-700">
                 {group.matches.length} Pertandingan
               </span>
             </div>

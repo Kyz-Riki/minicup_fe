@@ -41,22 +41,22 @@ function MatchNodeCard({ match, isFinal = false, onSelectMatch }) {
       type="button"
       onClick={() => onSelectMatch(match.id)}
       style={{ width: isFinal ? CENTER_W : CARD_W, height: CARD_H }}
-      className={`group flex flex-col justify-between overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md ${
+      className={`group flex flex-col justify-between overflow-hidden rounded-xl border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-crimson-700 hover:shadow-md ${
         isFinal
-          ? 'border-2 border-amber-400 shadow-amber-200/60'
+          ? 'border-2 border-gold-500 shadow-gold-200/60'
           : match.state === 'in_progress'
-          ? 'border-2 border-rose-500 ring-2 ring-rose-100'
+          ? 'border-2 border-crimson-600 ring-2 ring-crimson-100'
           : match.state === 'done'
-          ? 'border-teal-600/40'
-          : 'border-slate-300'
+          ? 'border-olive-700/45'
+          : 'border-cream-300'
       }`}
     >
       {/* Card Top Meta Strip */}
       <div
         className={`flex h-6 shrink-0 items-center justify-between gap-1 px-2 text-[10px] font-bold ${
           isFinal
-            ? 'bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-950'
-            : 'border-b border-slate-100 bg-slate-100/90 text-slate-600'
+            ? 'bg-gradient-to-r from-gold-400 to-gold-300 text-olive-950'
+            : 'border-b border-cream-200 bg-cream-100 text-olive-700'
         }`}
       >
         <div className="flex items-center gap-1 truncate">
@@ -159,14 +159,14 @@ function PoolNodeCard({ pool }) {
       style={{ width: POOL_W, height: POOL_H }}
       className="flex flex-col overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm"
     >
-      <div className="flex h-6 shrink-0 items-center justify-between bg-slate-800 px-2.5 text-[10px] font-bold text-white">
+      <div className="flex h-6 shrink-0 items-center justify-between bg-olive-900 px-2.5 text-[10px] font-bold text-white">
         <span className="flex items-center gap-1">
-          <span className="rounded bg-teal-500 px-1 text-[9px] font-black text-slate-950">
+          <span className="rounded bg-gold-400 px-1 text-[9px] font-black text-olive-950">
             {pool.code}
           </span>
           <span>{pool.name}</span>
         </span>
-        <span className="truncate text-slate-300">
+        <span className="truncate text-cream-200">
           {[pool.table_number, shortTime].filter(Boolean).join(' • ')}
         </span>
       </div>
@@ -412,7 +412,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
   const thirdPlaces = podium.third_places || [];
 
   return (
-    <div className="bracket-scroll overflow-x-auto bg-gradient-to-b from-slate-100 to-slate-50 p-4">
+    <div className="bracket-scroll overflow-x-auto bg-gradient-to-b from-cream-100 to-cream-50 p-4">
       <div
         style={{
           width: totalW * zoom,
@@ -442,7 +442,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
                 key={line.key}
                 d={line.d}
                 fill="none"
-                stroke={line.active ? '#0d9488' : '#94a3b8'}
+                stroke={line.active ? '#7a241b' : '#c5bba8'}
                 strokeWidth={line.active ? 2.5 : 1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -454,7 +454,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
           {hasLeftPools && (
             <div
               style={{ left: leftPoolX, top: 0, width: POOL_W }}
-              className="absolute rounded-lg bg-slate-800 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm"
+              className="absolute rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-cream-50 shadow-sm"
             >
               POOL KIRI
             </div>
@@ -464,7 +464,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
             <div
               key={`hdr-l-${rnd.code}`}
               style={{ left: leftRoundXs[rIdx], top: 0, width: CARD_W }}
-              className="absolute rounded-lg bg-slate-800 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-amber-300"
+              className="absolute rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-gold-300"
             >
               {rnd.label}
             </div>
@@ -473,7 +473,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
           {centerX !== null && (
             <div
               style={{ left: centerX, top: 0, width: CENTER_W }}
-              className="absolute rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-950"
+              className="absolute rounded-lg bg-gradient-to-r from-gold-400 to-gold-300 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-olive-950"
             >
               FINAL &amp; PODIUM
             </div>
@@ -483,7 +483,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
             <div
               key={`hdr-r-${rnd.code}`}
               style={{ left: rightRoundXs[rIdx], top: 0, width: CARD_W }}
-              className="absolute rounded-lg bg-slate-800 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-amber-300"
+              className="absolute rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-gold-300"
             >
               {rnd.label}
             </div>
@@ -492,7 +492,7 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
           {hasRightPools && (
             <div
               style={{ left: rightPoolX, top: 0, width: POOL_W }}
-              className="absolute rounded-lg bg-slate-800 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-white"
+              className="absolute rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-cream-50"
             >
               POOL KANAN
             </div>
@@ -668,17 +668,17 @@ export default function BracketView({ tournament, brackets, onSelectMatch }) {
   return (
     <div className="space-y-8">
       {/* Zoom & Print Toolbar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream-300 bg-cream-50 px-4 py-2.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-olive-700">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-5 rounded bg-teal-600" />
+            <span className="h-0.5 w-5 rounded bg-crimson-700" />
             Lolos / Selesai
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-5 rounded bg-slate-400" />
+            <span className="h-0.5 w-5 rounded bg-cream-300" />
             Belum Selesai
           </span>
-          <span className="hidden text-slate-400 sm:inline">
+          <span className="hidden text-olive-500 sm:inline">
             • Klik kotak pertandingan untuk detail skor Set 1–5
           </span>
         </div>
@@ -687,18 +687,18 @@ export default function BracketView({ tournament, brackets, onSelectMatch }) {
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.55, Number((z - 0.1).toFixed(2))))}
-            className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-700 transition hover:bg-slate-100"
+            className="rounded-lg border border-cream-300 bg-white p-1.5 text-olive-800 transition hover:bg-cream-100"
             title="Perkecil Bagan"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
-          <span className="min-w-[44px] text-center text-xs font-bold tabular-nums text-slate-700">
+          <span className="min-w-[44px] text-center text-xs font-bold tabular-nums text-olive-800">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.25, Number((z + 0.1).toFixed(2))))}
-            className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-700 transition hover:bg-slate-100"
+            className="rounded-lg border border-cream-300 bg-white p-1.5 text-olive-800 transition hover:bg-cream-100"
             title="Perbesar Bagan"
           >
             <ZoomIn className="h-4 w-4" />
@@ -706,14 +706,14 @@ export default function BracketView({ tournament, brackets, onSelectMatch }) {
           <button
             type="button"
             onClick={() => setZoom(0.92)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="rounded-lg border border-cream-300 bg-white px-2.5 py-1 text-xs font-semibold text-olive-800 transition hover:bg-cream-100"
           >
             Reset
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-olive-900 px-3 py-1.5 text-xs font-bold text-gold-100 transition hover:bg-olive-800"
           >
             <Printer className="h-3.5 w-3.5" />
             Cetak Bagan
@@ -730,16 +730,16 @@ export default function BracketView({ tournament, brackets, onSelectMatch }) {
         return (
           <div
             key={b.division.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-900 px-5 py-3.5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 bg-olive-900 px-5 py-3.5 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-lg bg-amber-400 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-slate-950">
+                <span className="rounded-lg bg-gold-400 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-olive-950">
                   BAGAN KNOCKOUT
                 </span>
                 <h2 className="text-lg font-extrabold">{b.division.name}</h2>
               </div>
-              <span className="text-xs text-slate-300">
+              <span className="text-xs text-cream-200">
                 {tournament.name} • {tournament.best_of_label}
               </span>
             </div>

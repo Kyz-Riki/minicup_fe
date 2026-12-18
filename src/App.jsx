@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BarChart3, Calendar, Network } from 'lucide-react';
+import { AlertTriangle, BarChart3, Calendar, Network, UserPlus } from 'lucide-react';
 import {
   getBracket,
   getMatchDetail,
@@ -12,6 +12,7 @@ import LeaderboardView from './components/LeaderboardView.jsx';
 import BracketView from './components/BracketView.jsx';
 import MatchesView from './components/MatchesView.jsx';
 import MatchDetailModal from './components/MatchDetailModal.jsx';
+import RegistrationView from './components/RegistrationView.jsx';
 
 const DEFAULT_SPORT = import.meta.env.VITE_DEFAULT_SPORT || 'table_tennis';
 const REFRESH_SECONDS = Number(import.meta.env.VITE_AUTO_REFRESH_SECONDS || 15);
@@ -240,7 +241,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-100">
+    <div className="flex min-h-screen flex-col bg-cream-100">
       <HeroHeader
         sports={sports}
         selectedSport={selectedSport}
@@ -258,16 +259,29 @@ export default function App() {
       />
 
       {/* Sticky Sub-Navigation: Main Tabs + 3 Separate Class Filters */}
-      <nav className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm shadow-sm">
+      <nav className="sticky top-0 z-30 border-b border-cream-300 bg-cream-50/95 backdrop-blur-sm shadow-sm">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex flex-wrap items-center gap-1.5" role="tablist">
+            <button
+              type="button"
+              onClick={() => setActiveTab('registrasi')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                activeTab === 'registrasi'
+                  ? 'bg-crimson-700 text-white shadow-sm'
+                  : 'border border-crimson-200 bg-crimson-50 text-crimson-800 hover:bg-crimson-100'
+              }`}
+            >
+              <UserPlus className="h-4 w-4" />
+              Registrasi
+            </button>
+
             <button
               type="button"
               onClick={() => setActiveTab('leaderboard')}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 activeTab === 'leaderboard'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-olive-900 text-gold-100 shadow-sm'
+                  : 'text-olive-700 hover:bg-cream-200/70 hover:text-olive-950'
               }`}
             >
               <BarChart3 className="h-4 w-4" />
@@ -280,8 +294,8 @@ export default function App() {
                 onClick={() => setActiveTab('bracket')}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   activeTab === 'bracket'
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-olive-900 text-gold-100 shadow-sm'
+                    : 'text-olive-700 hover:bg-cream-200/70 hover:text-olive-950'
                 }`}
               >
                 <Network className="h-4 w-4" />
@@ -294,14 +308,14 @@ export default function App() {
               onClick={() => setActiveTab('matches')}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 activeTab === 'matches'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-olive-900 text-gold-100 shadow-sm'
+                  : 'text-olive-700 hover:bg-cream-200/70 hover:text-olive-950'
               }`}
             >
               <Calendar className="h-4 w-4" />
               Live &amp; History
               {liveMatchCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white animate-pulse">
+                <span className="ml-0.5 rounded-full bg-crimson-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white animate-pulse">
                   {liveMatchCount} LIVE
                 </span>
               )}
@@ -309,16 +323,16 @@ export default function App() {
           </div>
 
           {/* 3 Separate Class Filter Pills */}
-          {allDivisions.length > 0 && (
+          {allDivisions.length > 0 && activeTab !== 'registrasi' && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-bold text-slate-400">Kelas:</span>
+              <span className="mr-1 text-xs font-bold text-olive-500">Kelas:</span>
               <button
                 type="button"
                 onClick={() => setSelectedDivision('all')}
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   selectedDivision === 'all'
-                    ? 'bg-teal-700 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-crimson-700 text-white shadow-sm'
+                    : 'bg-cream-200/80 text-olive-800 hover:bg-cream-300'
                 }`}
               >
                 Semua Kelas
@@ -330,8 +344,8 @@ export default function App() {
                   onClick={() => setSelectedDivision(div.code)}
                   className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                     selectedDivision === div.code
-                      ? 'bg-teal-700 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-crimson-700 text-white shadow-sm'
+                      : 'bg-cream-200/80 text-olive-800 hover:bg-cream-300'
                   }`}
                 >
                   {div.name}
@@ -344,20 +358,20 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {errorMsg && (
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800">
+        {errorMsg && activeTab !== 'registrasi' && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-crimson-200 bg-crimson-50 px-4 py-3.5 text-sm text-crimson-900">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-crimson-700" />
               <div>
                 <div className="font-bold">Tidak dapat memuat data dari Odoo</div>
-                <div className="text-xs text-rose-700">{errorMsg}</div>
+                <div className="text-xs text-crimson-700">{errorMsg}</div>
               </div>
             </div>
             {!demoMode && (
               <button
                 type="button"
                 onClick={() => setDemoMode(true)}
-                className="rounded-xl bg-rose-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-800"
+                className="rounded-xl bg-crimson-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-crimson-800"
               >
                 Lihat Mode Demo
               </button>
@@ -365,10 +379,12 @@ export default function App() {
           </div>
         )}
 
-        {loading && !tournament ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-20">
-            <div className="h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-teal-600" />
-            <p className="mt-3 text-sm font-medium text-slate-500">
+        {activeTab === 'registrasi' ? (
+          <RegistrationView />
+        ) : loading && !tournament ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-cream-300 bg-cream-50 py-20">
+            <div className="h-9 w-9 animate-spin rounded-full border-4 border-cream-200 border-t-crimson-700" />
+            <p className="mt-3 text-sm font-medium text-olive-700">
               Mengambil data turnamen Mini Cup...
             </p>
           </div>
@@ -403,10 +419,10 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white py-4 text-xs text-slate-500">
+      <footer className="border-t border-cream-300 bg-cream-50 py-4 text-xs text-olive-600">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
           <div>
-            <strong className="text-slate-700">Mini Cup Live Center</strong> • React + Vite •{' '}
+            <strong className="text-olive-900">Mini Cup Live Center • PTM DGV Club</strong> • React + Vite •{' '}
             {demoMode ? 'Menampilkan Data Simulasi Demo' : 'Sumber: Odoo 16 Mini Cup API'}
           </div>
           {lastUpdated && (

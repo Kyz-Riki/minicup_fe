@@ -49,9 +49,9 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
     >
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-900 px-5 py-4 text-white">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gold-400/30 bg-olive-900 px-5 py-4 text-white">
           <div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-teal-300">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gold-300">
               <span>{match.division_name}</span>
               <span>•</span>
               <span>
@@ -84,7 +84,7 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
         </div>
 
         {/* Scoreboard Body */}
-        <div className="border-b border-slate-200 bg-slate-50 px-6 py-6 text-center">
+        <div className="border-b border-cream-300 bg-cream-100 px-6 py-6 text-center">
           <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
             <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${st.badgeClass}`}>
               {st.label}
@@ -215,7 +215,7 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
                 <div className="overflow-hidden rounded-xl border border-slate-200">
                   <table className="w-full text-center text-sm">
                     <thead>
-                      <tr className="bg-slate-800 text-xs font-bold uppercase text-white">
+                      <tr className="bg-olive-900 text-xs font-bold uppercase text-gold-100">
                         <th className="px-3 py-2.5">Set</th>
                         <th className="px-3 py-2.5">{paName}</th>
                         <th className="px-3 py-2.5">{pbName}</th>

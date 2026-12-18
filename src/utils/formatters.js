@@ -8,7 +8,7 @@ export const FORMAT_META = {
   pool_knockout: {
     label: 'Penyisihan Pool + Knockout',
     shortLabel: 'Pool + Knockout',
-    badgeClass: 'bg-teal-400/20 text-teal-200 border-teal-300/30',
+    badgeClass: 'bg-gold-400/20 text-gold-200 border-gold-300/35',
     desc: 'Penyisihan grup kecil (Pool), lalu peserta lolos bertanding di bagan sistem gugur.',
   },
   knockout_only: {

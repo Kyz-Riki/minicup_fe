@@ -17,15 +17,15 @@
   height: 8px;
 }
 .bracket-scroll::-webkit-scrollbar-track {
-  background: #e2e8f0;
+  background: #e6dfd1;
   border-radius: 999px;
 }
 .bracket-scroll::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: #b29156;
   border-radius: 999px;
 }
 .bracket-scroll::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: #785c32;
 }
 
 @media print {

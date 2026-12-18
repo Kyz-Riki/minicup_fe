@@ -5,6 +5,10 @@
       "destination": "https://fc.valvindo.com/api/minicup/:path*"
     },
     {
+      "source": "/web/:path*",
+      "destination": "https://fc.valvindo.com/web/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

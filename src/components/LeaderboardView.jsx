@@ -62,42 +62,42 @@ export default function LeaderboardView({
     <div className="space-y-6">
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-cream-300 bg-cream-50 p-4 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-olive-600">
             <span>Format Aktif</span>
-            <Layers className="h-4 w-4 text-teal-600" />
+            <Layers className="h-4 w-4 text-crimson-700" />
           </div>
-          <div className="mt-1.5 text-base font-extrabold text-slate-900">
+          <div className="mt-1.5 text-base font-extrabold text-olive-950">
             {formatInfo.shortLabel}
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">{formatInfo.desc}</p>
+          <p className="mt-0.5 text-[11px] text-olive-600">{formatInfo.desc}</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-cream-300 bg-cream-50 p-4 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-olive-600">
             <span>Total Peserta</span>
-            <Users className="h-4 w-4 text-sky-600" />
+            <Users className="h-4 w-4 text-olive-700" />
           </div>
-          <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">
+          <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-olive-950">
             {totalParticipants}
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-0.5 text-[11px] text-olive-600">
             Tersebar di {divisions.length} kelas terpisah
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-cream-300 bg-cream-50 p-4 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-olive-600">
             <span>Match Selesai</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <CheckCircle2 className="h-4 w-4 text-gold-600" />
           </div>
-          <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">
+          <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-olive-950">
             {doneMatches}{' '}
-            <span className="text-sm font-semibold text-slate-400">/ {matches.length}</span>
+            <span className="text-sm font-semibold text-olive-400">/ {matches.length}</span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-cream-200">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-olive-700 to-gold-500 transition-all"
               style={{
                 width: `${matches.length ? Math.round((doneMatches / matches.length) * 100) : 0}%`,
               }}
@@ -105,20 +105,20 @@ export default function LeaderboardView({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-cream-300 bg-cream-50 p-4 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-olive-600">
             <span>Sedang Main</span>
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                liveMatches > 0 ? 'bg-rose-500 animate-pulse' : 'bg-slate-300'
+                liveMatches > 0 ? 'bg-crimson-600 animate-pulse' : 'bg-cream-300'
               }`}
             />
           </div>
-          <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">
+          <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-olive-950">
             {liveMatches}{' '}
-            <span className="text-xs font-bold text-rose-600">{liveMatches > 0 ? 'LIVE' : ''}</span>
+            <span className="text-xs font-bold text-crimson-700">{liveMatches > 0 ? 'LIVE' : ''}</span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">
+          <p className="mt-0.5 text-[11px] text-olive-600">
             Klik nama peserta untuk lihat riwayat match
           </p>
         </div>
@@ -126,27 +126,27 @@ export default function LeaderboardView({
 
       {/* Division Standings Cards (Strictly Separated) */}
       {divisions.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-dashed border-cream-300 bg-cream-50 p-10 text-center text-sm text-olive-600">
           Belum ada kelas / peserta terdaftar pada turnamen ini.
         </div>
       ) : (
         divisions.map((div) => (
           <div
             key={div.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-sm"
           >
             {/* Division Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-300 bg-gradient-to-r from-cream-100 to-cream-50 px-5 py-4">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-lg bg-teal-700 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                <span className="rounded-lg bg-crimson-700 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
                   KELAS
                 </span>
-                <h2 className="text-lg font-extrabold text-slate-900">{div.name}</h2>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                <h2 className="text-lg font-extrabold text-olive-950">{div.name}</h2>
+                <span className="rounded-full bg-cream-200/80 px-2.5 py-0.5 text-xs font-semibold text-olive-800">
                   {div.standings?.length || 0} Peserta
                 </span>
                 {div.has_pools && (
-                  <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-teal-700 border border-teal-200">
+                  <span className="rounded-full border border-gold-300 bg-gold-100 px-2.5 py-0.5 text-xs font-bold text-gold-900">
                     {div.pools.length} Pool Penyisihan
                   </span>
                 )}
@@ -157,7 +157,7 @@ export default function LeaderboardView({
                   <button
                     type="button"
                     onClick={() => onOpenBracket(div.code)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 transition hover:bg-teal-100"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-gold-400 bg-gold-100 px-3 py-1.5 text-xs font-bold text-olive-950 transition hover:bg-gold-200"
                   >
                     <Network className="h-3.5 w-3.5" />
                     Bagan Knockout
@@ -166,7 +166,7 @@ export default function LeaderboardView({
                 <button
                   type="button"
                   onClick={() => onOpenMatches(div.code)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-xl border border-cream-300 bg-white px-3 py-1.5 text-xs font-bold text-olive-800 transition hover:bg-cream-100"
                 >
                   Jadwal &amp; History
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -186,14 +186,14 @@ export default function LeaderboardView({
                     key={pool.id}
                     className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-4 py-2.5 text-white">
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-olive-900 px-4 py-2.5 text-white">
                       <div className="flex items-center gap-2">
                         <span className="font-extrabold text-sm">{pool.name}</span>
-                        <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-200">
+                        <span className="rounded bg-gold-400/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-gold-200">
                           {pool.bracket_side === 'right' ? 'Kanan' : 'Kiri'}
                         </span>
                         {pool.table_number && (
-                          <span className="text-xs text-slate-300">• {pool.table_number}</span>
+                          <span className="text-xs text-cream-200">• {pool.table_number}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-[11px] text-slate-300">
@@ -237,7 +237,7 @@ export default function LeaderboardView({
                                   className="group text-left"
                                 >
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="font-bold text-slate-900 group-hover:text-teal-700 group-hover:underline">
+                                    <span className="font-bold text-olive-950 group-hover:text-crimson-700 group-hover:underline">
                                       {row.name}
                                     </span>
                                     <GradeBadge grade={row.grade} gradeCode={row.grade_code} />
@@ -276,7 +276,7 @@ export default function LeaderboardView({
                                 {formatSigned(row.point_diff)}
                               </td>
                               <td className="px-3 py-2.5 text-center">
-                                <span className="inline-block min-w-[28px] rounded-lg bg-slate-900 px-2 py-0.5 text-xs font-extrabold tabular-nums text-white">
+                                <span className="inline-block min-w-[28px] rounded-lg bg-olive-900 px-2 py-0.5 text-xs font-extrabold tabular-nums text-gold-100">
                                   {row.standing_points}
                                 </span>
                               </td>
@@ -293,7 +293,7 @@ export default function LeaderboardView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="bg-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-100">
+                    <tr className="bg-olive-900 text-[11px] font-bold uppercase tracking-wider text-gold-100">
                       <th className="px-4 py-3 text-center w-14">Pos</th>
                       <th className="px-4 py-3">Peserta / Tim</th>
                       <th className="px-3 py-3 text-center">Main</th>
@@ -336,7 +336,7 @@ export default function LeaderboardView({
                             className="group text-left"
                           >
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-bold text-slate-900 group-hover:text-teal-700 group-hover:underline">
+                              <span className="font-bold text-olive-950 group-hover:text-crimson-700 group-hover:underline">
                                 {row.name}
                               </span>
                               <GradeBadge grade={row.grade} gradeCode={row.grade_code} />
@@ -390,7 +390,7 @@ export default function LeaderboardView({
                           {formatSigned(row.point_diff)}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className="inline-block min-w-[36px] rounded-lg bg-slate-900 px-2.5 py-1 text-sm font-extrabold tabular-nums text-white">
+                          <span className="inline-block min-w-[36px] rounded-lg bg-olive-900 px-2.5 py-1 text-sm font-extrabold tabular-nums text-gold-100">
                             {row.standing_points}
                           </span>
                         </td>
@@ -405,8 +405,8 @@ export default function LeaderboardView({
       )}
 
       {/* Tiebreaker Info Footer */}
-      <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
-        <strong className="text-slate-800">Urutan Tiebreaker Resmi:</strong> Poin Klasemen &rarr;
+      <div className="rounded-xl border border-cream-300 bg-cream-50 px-4 py-3 text-xs text-olive-700 shadow-sm">
+        <strong className="text-olive-950">Urutan Tiebreaker Resmi:</strong> Poin Klasemen &rarr;
         Head-to-Head (antar peserta poin sama) &rarr; Jumlah Menang &rarr; Selisih &amp; Rasio Set
         &rarr; Selisih &amp; Rasio Poin.
       </div>
