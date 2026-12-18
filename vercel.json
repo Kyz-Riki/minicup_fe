@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/minicup/:path*",
+      "destination": "https://fc.valvindo.com/api/minicup/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
