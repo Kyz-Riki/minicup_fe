@@ -18,6 +18,10 @@ const SLOT_B_OFFSET = 27;
 const CENTER_W = 248;
 const CONN_W = 38;
 const HEADER_H = 38;
+// Printable inner canvas box inside A4 Landscape (297x209.5mm minus 6mm page padding, header bar & inner padding at 96 DPI)
+const PRINT_AVAIL_W = 1052;
+const PRINT_AVAIL_H = 678;
+const PRINT_MAX_SCALE = 1.35;
 
 function isMatchSlotBye(match, slot) {
   const rawLabel = (slot === 'a' ? match.slot_a_label : match.slot_b_label) || '';
@@ -700,23 +704,31 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
   const podium = bracket.podium || {};
   const thirdPlaces = podium.third_places || [];
 
+  // Auto-fit scale dedicated to A4 Landscape (independent of web zoom & viewport size)
+  const printScale = Math.min(
+    PRINT_AVAIL_W / Math.max(totalW, 1),
+    PRINT_AVAIL_H / Math.max(totalH, 1),
+    PRINT_MAX_SCALE
+  );
+
   return (
     <div className="bracket-scroll overflow-x-auto bg-gradient-to-b from-cream-100 to-cream-50 p-4">
       <div
+        className="bracket-scale-frame"
         style={{
-          width: totalW * zoom,
-          height: totalH * zoom,
-          margin: '0 auto',
-          position: 'relative',
+          '--web-w': `${totalW * zoom}px`,
+          '--web-h': `${totalH * zoom}px`,
+          '--web-scale': zoom,
+          '--print-w': `${totalW * printScale}px`,
+          '--print-h': `${totalH * printScale}px`,
+          '--print-scale': printScale,
         }}
       >
         <div
+          className="bracket-scale-canvas"
           style={{
             width: totalW,
             height: totalH,
-            transform: `scale(${zoom})`,
-            transformOrigin: 'top left',
-            position: 'relative',
           }}
         >
           {/* SVG Orthogonal Connector Layer */}
@@ -962,8 +974,12 @@ export default function BracketView({ tournament, brackets, onSelectMatch }) {
     );
   }
 
+  const hasPrintableBracket = brackets.some(
+    (b) => (b.pools_left?.length || 0) > 0 || (b.pools_right?.length || 0) > 0 || b.has_knockout
+  );
+
   return (
-    <div className="space-y-8">
+    <div className="bracket-print-stack space-y-8">
       {/* Zoom & Print Toolbar */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream-300 bg-cream-50 px-4 py-2.5 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 text-xs text-olive-700">
@@ -1027,33 +1043,41 @@ export default function BracketView({ tournament, brackets, onSelectMatch }) {
         return (
           <div
             key={b.division.id}
-            className="overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-sm"
+            className={
+              hasAnyContent
+                ? 'bracket-print-page'
+                : hasPrintableBracket
+                ? 'no-print'
+                : 'bracket-print-page'
+            }
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 bg-olive-900 px-5 py-3.5 text-white">
-              <div className="flex items-center gap-2.5">
-                <span className="rounded-lg bg-gold-400 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-olive-950">
-                  BAGAN KNOCKOUT
+            <div className="bracket-print-card overflow-hidden rounded-2xl border border-cream-300 bg-white shadow-sm">
+              <div className="bracket-print-header flex flex-wrap items-center justify-between gap-2 border-b border-cream-300 bg-olive-900 px-5 py-3.5 text-white">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-lg bg-gold-400 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-olive-950">
+                    BAGAN KNOCKOUT
+                  </span>
+                  <h2 className="text-lg font-extrabold">{b.division.name}</h2>
+                </div>
+                <span className="text-xs text-cream-200">
+                  {tournament.name} • {tournament.best_of_label}
                 </span>
-                <h2 className="text-lg font-extrabold">{b.division.name}</h2>
               </div>
-              <span className="text-xs text-cream-200">
-                {tournament.name} • {tournament.best_of_label}
-              </span>
-            </div>
 
-            {!hasAnyContent ? (
-              <div className="p-10 text-center text-sm text-slate-500">
-                Belum ada Pool atau Bagan Knockout yang di-generate untuk kelas{' '}
-                <strong>{b.division.name}</strong>.
-              </div>
-            ) : (
-              <DivisionBracketCanvas
-                bracket={b}
-                tournament={tournament}
-                zoom={zoom}
-                onSelectMatch={onSelectMatch}
-              />
-            )}
+              {!hasAnyContent ? (
+                <div className="p-10 text-center text-sm text-slate-500">
+                  Belum ada Pool atau Bagan Knockout yang di-generate untuk kelas{' '}
+                  <strong>{b.division.name}</strong>.
+                </div>
+              ) : (
+                <DivisionBracketCanvas
+                  bracket={b}
+                  tournament={tournament}
+                  zoom={zoom}
+                  onSelectMatch={onSelectMatch}
+                />
+              )}
+            </div>
           </div>
         );
       })}

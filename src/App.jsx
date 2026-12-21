@@ -241,7 +241,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream-100">
+    <div className="app-shell flex min-h-screen flex-col bg-cream-100">
       <HeroHeader
         sports={sports}
         selectedSport={selectedSport}

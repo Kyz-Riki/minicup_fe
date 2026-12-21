@@ -28,19 +28,123 @@
   background: #785c32;
 }
 
+.bracket-scale-frame {
+  width: var(--web-w);
+  height: var(--web-h);
+  margin: 0 auto;
+  position: relative;
+}
+
+.bracket-scale-canvas {
+  transform: scale(var(--web-scale));
+  transform-origin: top left;
+  position: relative;
+}
+
 @media print {
   @page {
-    size: landscape;
-    margin: 8mm;
+    size: A4 landscape;
+    margin: 0;
   }
+
+  html,
+  body,
+  #root {
+    width: 297mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   header,
   nav,
   footer,
   .no-print {
     display: none !important;
   }
-  body {
+
+  .app-shell {
+    display: block !important;
+    min-height: 0 !important;
     background: #ffffff !important;
+  }
+
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  main:not(:has(.bracket-print-page)) {
+    padding: 8mm !important;
+  }
+
+  .bracket-print-stack {
+    display: block !important;
+  }
+
+  .bracket-print-stack > * + * {
+    margin-top: 0 !important;
+  }
+
+  .bracket-print-page {
+    width: 297mm !important;
+    height: 209.5mm !important;
+    padding: 6mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .bracket-print-page ~ .bracket-print-page {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  .bracket-print-card {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  .bracket-print-header {
+    padding: 8px 16px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .bracket-scroll {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 8px !important;
+  }
+
+  .bracket-scale-frame {
+    width: var(--print-w) !important;
+    height: var(--print-h) !important;
+    margin: 0 auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  .bracket-scale-canvas {
+    transform: scale(var(--print-scale)) !important;
+    transform-origin: top left !important;
   }
 }
 
