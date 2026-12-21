@@ -85,6 +85,8 @@ function MatchRowCard({ match, onSelectMatch }) {
           <GradeBadge
             grade={match.participant_a?.grade}
             gradeCode={match.participant_a?.grade_code}
+            partnerGrade={match.participant_a?.partner_grade}
+            partnerGradeCode={match.participant_a?.partner_grade_code}
           />
           <span
             className={`text-sm sm:text-base ${
@@ -124,6 +126,8 @@ function MatchRowCard({ match, onSelectMatch }) {
           <GradeBadge
             grade={match.participant_b?.grade}
             gradeCode={match.participant_b?.grade_code}
+            partnerGrade={match.participant_b?.partner_grade}
+            partnerGradeCode={match.participant_b?.partner_grade_code}
           />
         </div>
       </div>

@@ -275,10 +275,12 @@ function MatchNodeCard({ match, isFinal = false, onSelectMatch }) {
           <span className="truncate" title={paName}>
             {paName}
           </span>
-          {match.participant_a?.grade && (
+          {(match.participant_a?.grade || match.participant_a?.partner_grade) && (
             <GradeBadge
               grade={match.participant_a.grade}
               gradeCode={match.participant_a.grade_code}
+              partnerGrade={match.participant_a.partner_grade}
+              partnerGradeCode={match.participant_a.partner_grade_code}
             />
           )}
         </div>
@@ -303,10 +305,12 @@ function MatchNodeCard({ match, isFinal = false, onSelectMatch }) {
           <span className="truncate" title={pbName}>
             {pbName}
           </span>
-          {match.participant_b?.grade && (
+          {(match.participant_b?.grade || match.participant_b?.partner_grade) && (
             <GradeBadge
               grade={match.participant_b.grade}
               gradeCode={match.participant_b.grade_code}
+              partnerGrade={match.participant_b.partner_grade}
+              partnerGradeCode={match.participant_b.partner_grade_code}
             />
           )}
         </div>
@@ -361,8 +365,10 @@ function PoolNodeCard({ pool }) {
               <span className="flex-1 truncate" title={r.name}>
                 {r.name}
               </span>
-              {r.grade && (
-                <span className="shrink-0 text-[9px] font-bold text-slate-400">{r.grade}</span>
+              {(r.grade_display || r.grade) && (
+                <span className="shrink-0 text-[9px] font-bold text-slate-400">
+                  {r.partner_grade ? `${r.grade}/${r.partner_grade}` : r.grade}
+                </span>
               )}
               <span className="w-4 shrink-0 text-right font-extrabold tabular-nums text-slate-900">
                 {r.standing_points}
@@ -624,16 +630,56 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
     });
   }
 
+  const hasCrossSideLinks = (prevMatches, nextMatches) => {
+    if (!prevMatches?.length || !nextMatches?.length) return false;
+    const nextIds = new Set(nextMatches.map((m) => Number(m.id)));
+    return prevMatches.some(
+      (m) => m.next_match_id && !nextIds.has(Number(m.next_match_id))
+    );
+  };
+
+  // Detect knockout round transitions whose pairings were randomly re-drawn across left/right sides
+  const shuffledTransitionIndices = new Set();
+  const shuffledIntoRoundCodes = new Set();
+  const maxTransitionCount = Math.max(leftRounds.length - 1, rightRounds.length - 1, 0);
+  for (let rIdx = 0; rIdx < maxTransitionCount; rIdx += 1) {
+    const leftShuffled =
+      rIdx < leftRounds.length - 1 &&
+      hasCrossSideLinks(leftRounds[rIdx].matches, leftRounds[rIdx + 1].matches);
+    const rightShuffled =
+      rIdx < rightRounds.length - 1 &&
+      hasCrossSideLinks(rightRounds[rIdx].matches, rightRounds[rIdx + 1].matches);
+    if (leftShuffled || rightShuffled) {
+      shuffledTransitionIndices.add(rIdx);
+      if (leftRounds[rIdx + 1]) shuffledIntoRoundCodes.add(leftRounds[rIdx + 1].code);
+      if (rightRounds[rIdx + 1]) shuffledIntoRoundCodes.add(rightRounds[rIdx + 1].code);
+    }
+  }
+
   // 2. Left Knockout Rounds -> Next Left Round -> Center Final
   leftRounds.forEach((rnd, rIdx) => {
     const xFrom = leftRoundXs[rIdx] + CARD_W;
     if (rIdx < leftRounds.length - 1) {
       const xTo = leftRoundXs[rIdx + 1];
-      rnd.matches.forEach((m, mIdx) => {
-        const yFrom = getMatchCenterY(rIdx, mIdx);
-        const yTo = getMatchCenterY(rIdx + 1, Math.floor(mIdx / 2));
-        pushElbow(xFrom, yFrom, xTo, yTo, m.state === 'done', `lr-${rIdx}-${mIdx}`);
-      });
+      if (shuffledTransitionIndices.has(rIdx)) {
+        const xMid = (xFrom + xTo) / 2;
+        svgPaths.push({
+          d: `M ${xMid} ${HEADER_H + 16} V ${HEADER_H + bodyH - 16}`,
+          dashed: true,
+          key: `lr-shuffle-${rIdx}`,
+        });
+      } else {
+        const nextMatches = leftRounds[rIdx + 1].matches;
+        rnd.matches.forEach((m, mIdx) => {
+          const yFrom = getMatchCenterY(rIdx, mIdx);
+          const explicitIdx = m.next_match_id
+            ? nextMatches.findIndex((nm) => Number(nm.id) === Number(m.next_match_id))
+            : -1;
+          const targetIdx = explicitIdx >= 0 ? explicitIdx : Math.floor(mIdx / 2);
+          const yTo = getMatchCenterY(rIdx + 1, targetIdx);
+          pushElbow(xFrom, yFrom, xTo, yTo, m.state === 'done', `lr-${rIdx}-${mIdx}`);
+        });
+      }
     } else if (centerX !== null && finalMatch) {
       // Connect Left Semifinal straight into Center Final left edge
       rnd.matches.forEach((m, mIdx) => {
@@ -681,11 +727,25 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
     const xFrom = rightRoundXs[rIdx];
     if (rIdx < rightRounds.length - 1) {
       const xTo = rightRoundXs[rIdx + 1] + CARD_W;
-      rnd.matches.forEach((m, mIdx) => {
-        const yFrom = getMatchCenterY(rIdx, mIdx);
-        const yTo = getMatchCenterY(rIdx + 1, Math.floor(mIdx / 2));
-        pushElbow(xFrom, yFrom, xTo, yTo, m.state === 'done', `rr-${rIdx}-${mIdx}`);
-      });
+      if (shuffledTransitionIndices.has(rIdx)) {
+        const xMid = (xFrom + xTo) / 2;
+        svgPaths.push({
+          d: `M ${xMid} ${HEADER_H + 16} V ${HEADER_H + bodyH - 16}`,
+          dashed: true,
+          key: `rr-shuffle-${rIdx}`,
+        });
+      } else {
+        const nextMatches = rightRounds[rIdx + 1].matches;
+        rnd.matches.forEach((m, mIdx) => {
+          const yFrom = getMatchCenterY(rIdx, mIdx);
+          const explicitIdx = m.next_match_id
+            ? nextMatches.findIndex((nm) => Number(nm.id) === Number(m.next_match_id))
+            : -1;
+          const targetIdx = explicitIdx >= 0 ? explicitIdx : Math.floor(mIdx / 2);
+          const yTo = getMatchCenterY(rIdx + 1, targetIdx);
+          pushElbow(xFrom, yFrom, xTo, yTo, m.state === 'done', `rr-${rIdx}-${mIdx}`);
+        });
+      }
     } else if (centerX !== null && finalMatch) {
       rnd.matches.forEach((m, mIdx) => {
         const yFrom = getMatchCenterY(rIdx, mIdx);
@@ -743,8 +803,9 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
                 key={line.key}
                 d={line.d}
                 fill="none"
-                stroke={line.active ? '#7a241b' : '#c5bba8'}
-                strokeWidth={line.active ? 2.5 : 1.8}
+                stroke={line.dashed ? '#c8ae7d' : line.active ? '#7a241b' : '#c5bba8'}
+                strokeWidth={line.dashed ? 1.8 : line.active ? 2.5 : 1.8}
+                strokeDasharray={line.dashed ? '6 6' : undefined}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -765,9 +826,14 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
             <div
               key={`hdr-l-${rnd.code}`}
               style={{ left: leftRoundXs[rIdx], top: 0, width: CARD_W }}
-              className="absolute rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-gold-300"
+              className="absolute flex items-center justify-center gap-1.5 rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-gold-300"
             >
-              {rnd.label}
+              <span>{rnd.label}</span>
+              {shuffledIntoRoundCodes.has(rnd.code) && (
+                <span className="rounded bg-gold-400 px-1.5 py-0.5 text-[9px] font-black leading-none text-olive-950">
+                  UNDIAN ACAK
+                </span>
+              )}
             </div>
           ))}
 
@@ -784,9 +850,14 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
             <div
               key={`hdr-r-${rnd.code}`}
               style={{ left: rightRoundXs[rIdx], top: 0, width: CARD_W }}
-              className="absolute rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-gold-300"
+              className="absolute flex items-center justify-center gap-1.5 rounded-lg bg-olive-900 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-gold-300"
             >
-              {rnd.label}
+              <span>{rnd.label}</span>
+              {shuffledIntoRoundCodes.has(rnd.code) && (
+                <span className="rounded bg-gold-400 px-1.5 py-0.5 text-[9px] font-black leading-none text-olive-950">
+                  UNDIAN ACAK
+                </span>
+              )}
             </div>
           ))}
 

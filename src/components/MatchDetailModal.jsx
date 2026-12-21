@@ -112,7 +112,9 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
                 <GradeBadge
                   grade={match.participant_a?.grade}
                   gradeCode={match.participant_a?.grade_code}
-                  prefix="Grade "
+                  partnerGrade={match.participant_a?.partner_grade}
+                  partnerGradeCode={match.participant_a?.partner_grade_code}
+                  prefix={match.participant_a?.partner_grade ? '' : 'Grade '}
                 />
               </div>
               <div
@@ -122,8 +124,20 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
               >
                 {paName}
               </div>
-              {match.participant_a?.department && (
-                <div className="text-xs text-slate-500">{match.participant_a.department}</div>
+              {match.participant_a?.members?.length === 2 ? (
+                <div className="mt-1 space-y-0.5 text-[11px] text-slate-500">
+                  {match.participant_a.members.map((mb, idx) => (
+                    <div key={idx}>
+                      {mb.name}
+                      {mb.grade ? ` (${mb.grade})` : ''}
+                      {mb.department ? ` • ${mb.department}` : ''}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                match.participant_a?.department && (
+                  <div className="text-xs text-slate-500">{match.participant_a.department}</div>
+                )
               )}
             </div>
 
@@ -146,7 +160,9 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
                 <GradeBadge
                   grade={match.participant_b?.grade}
                   gradeCode={match.participant_b?.grade_code}
-                  prefix="Grade "
+                  partnerGrade={match.participant_b?.partner_grade}
+                  partnerGradeCode={match.participant_b?.partner_grade_code}
+                  prefix={match.participant_b?.partner_grade ? '' : 'Grade '}
                 />
               </div>
               <div
@@ -156,8 +172,20 @@ export default function MatchDetailModal({ match, tournament, onClose }) {
               >
                 {pbName}
               </div>
-              {match.participant_b?.department && (
-                <div className="text-xs text-slate-500">{match.participant_b.department}</div>
+              {match.participant_b?.members?.length === 2 ? (
+                <div className="mt-1 space-y-0.5 text-[11px] text-slate-500">
+                  {match.participant_b.members.map((mb, idx) => (
+                    <div key={idx}>
+                      {mb.name}
+                      {mb.grade ? ` (${mb.grade})` : ''}
+                      {mb.department ? ` • ${mb.department}` : ''}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                match.participant_b?.department && (
+                  <div className="text-xs text-slate-500">{match.participant_b.department}</div>
+                )
               )}
             </div>
           </div>

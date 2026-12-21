@@ -143,7 +143,8 @@ export default function LeaderboardView({
                 </span>
                 <h2 className="text-lg font-extrabold text-olive-950">{div.name}</h2>
                 <span className="rounded-full bg-cream-200/80 px-2.5 py-0.5 text-xs font-semibold text-olive-800">
-                  {div.standings?.length || 0} Peserta
+                  {div.standings?.length || 0}{' '}
+                  {tournament.play_mode === 'double' ? 'Tim' : 'Peserta'}
                 </span>
                 {div.has_pools && (
                   <span className="rounded-full border border-gold-300 bg-gold-100 px-2.5 py-0.5 text-xs font-bold text-gold-900">
@@ -240,7 +241,12 @@ export default function LeaderboardView({
                                     <span className="font-bold text-olive-950 group-hover:text-crimson-700 group-hover:underline">
                                       {row.name}
                                     </span>
-                                    <GradeBadge grade={row.grade} gradeCode={row.grade_code} />
+                                    <GradeBadge
+                                      grade={row.grade}
+                                      gradeCode={row.grade_code}
+                                      partnerGrade={row.partner_grade}
+                                      partnerGradeCode={row.partner_grade_code}
+                                    />
                                     {row.is_qualified && (
                                       <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
                                         LOLOS
@@ -339,7 +345,12 @@ export default function LeaderboardView({
                               <span className="font-bold text-olive-950 group-hover:text-crimson-700 group-hover:underline">
                                 {row.name}
                               </span>
-                              <GradeBadge grade={row.grade} gradeCode={row.grade_code} />
+                              <GradeBadge
+                                      grade={row.grade}
+                                      gradeCode={row.grade_code}
+                                      partnerGrade={row.partner_grade}
+                                      partnerGradeCode={row.partner_grade_code}
+                                    />
                             </div>
                             {row.department && (
                               <div className="text-xs text-slate-500">{row.department}</div>

@@ -6,6 +6,7 @@ import {
   Sliders,
   Sparkles,
   Star,
+  Users,
 } from 'lucide-react';
 import logoImg from '../assets/logo.jpeg';
 import { FORMAT_META, TOURNAMENT_STATE_META } from '../utils/formatters.js';
@@ -61,6 +62,12 @@ export default function HeroHeader({
                   >
                     <Sparkles className="h-3 w-3" />
                     Format: {formatInfo.label}
+                  </span>
+                )}
+                {tournament?.play_mode === 'double' && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-crimson-300/40 bg-crimson-600/30 px-2.5 py-0.5 text-[11px] font-bold text-cream-50">
+                    <Users className="h-3 w-3 text-gold-300" />
+                    Ganda / Tim (2 Pemain)
                   </span>
                 )}
               </div>
