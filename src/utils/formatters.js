@@ -55,7 +55,6 @@ export const MATCH_STATE_META = {
 export const GRADE_BADGE_CLASSES = {
   a_plus: 'bg-rose-100 text-rose-700 border border-rose-200',
   a: 'bg-orange-100 text-orange-700 border border-orange-200',
-  b_plus: 'bg-indigo-100 text-indigo-700 border border-indigo-200',
   b: 'bg-sky-100 text-sky-700 border border-sky-200',
   c: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
   other: 'bg-slate-100 text-slate-600 border border-slate-200',

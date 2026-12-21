@@ -11,9 +11,179 @@ const CARD_W = 210;
 const CARD_H = 86;
 const POOL_W = 214;
 const POOL_H = 104;
+const POOL_GAP = 16;
+const POOL_STEP = POOL_H + POOL_GAP;
+const SLOT_A_OFFSET = -4;
+const SLOT_B_OFFSET = 27;
 const CENTER_W = 248;
 const CONN_W = 38;
 const HEADER_H = 38;
+
+function isMatchSlotBye(match, slot) {
+  const rawLabel = (slot === 'a' ? match.slot_a_label : match.slot_b_label) || '';
+  if (rawLabel.trim().toUpperCase() === 'BYE') return true;
+  if (!match.is_bye) return false;
+
+  const otherLabel = (slot === 'a' ? match.slot_b_label : match.slot_a_label) || '';
+  if (otherLabel.trim().toUpperCase() === 'BYE') return false;
+
+  const participant = slot === 'a' ? match.participant_a : match.participant_b;
+  const otherParticipant = slot === 'a' ? match.participant_b : match.participant_a;
+  if (!participant && otherParticipant) return true;
+  if (participant && !otherParticipant) return false;
+
+  return slot === 'b';
+}
+
+function findPoolForMatchSlot(match, slot, poolsById, poolsSortedByNameLen) {
+  const isA = slot === 'a';
+
+  // 1. Explicit source_pool_*_id from Odoo API (when available)
+  const sourcePoolId = isA ? match.source_pool_a_id : match.source_pool_b_id;
+  if (sourcePoolId && poolsById.has(Number(sourcePoolId))) {
+    return poolsById.get(Number(sourcePoolId));
+  }
+
+  // 2. Assigned participant's pool_id
+  const participant = isA ? match.participant_a : match.participant_b;
+  if (participant?.pool_id && poolsById.has(Number(participant.pool_id))) {
+    return poolsById.get(Number(participant.pool_id));
+  }
+
+  // 3. Slot label matching pool name (e.g. "Juara Pool 2", "Runner-up Pool 5")
+  const rawLabel = (isA ? match.slot_a_label : match.slot_b_label) || '';
+  const label = rawLabel.trim();
+  if (label && label.toUpperCase() !== 'BYE') {
+    for (const pool of poolsSortedByNameLen) {
+      const pName = (pool.name || '').trim();
+      if (!pName) continue;
+      const escaped = pName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`, 'i');
+      if (regex.test(label)) {
+        return pool;
+      }
+    }
+  }
+
+  // 4. Assigned participant's pool_name fallback
+  if (participant?.pool_name) {
+    const targetName = participant.pool_name.trim().toLowerCase();
+    const matched = poolsSortedByNameLen.find(
+      (p) => (p.name || '').trim().toLowerCase() === targetName
+    );
+    if (matched) return matched;
+  }
+
+  return null;
+}
+
+function resolveSidePoolLinks(sidePools, r0Matches, poolsById, poolsSortedByNameLen) {
+  const linksByPoolId = new Map();
+  if (!sidePools.length || !r0Matches.length) {
+    return linksByPoolId;
+  }
+
+  const sidePoolIds = new Set(sidePools.map((p) => Number(p.id)));
+  const claimedSlots = new Set();
+
+  // Pass 1: Match explicitly via source_pool_id -> participant.pool_id -> slot_label
+  r0Matches.forEach((match, matchIdx) => {
+    ['a', 'b'].forEach((slot) => {
+      if (isMatchSlotBye(match, slot)) return;
+      const matchedPool = findPoolForMatchSlot(match, slot, poolsById, poolsSortedByNameLen);
+      if (!matchedPool) return;
+      claimedSlots.add(`${matchIdx}:${slot}`);
+      const pid = Number(matchedPool.id);
+      if (!sidePoolIds.has(pid)) return;
+      if (!linksByPoolId.has(pid)) linksByPoolId.set(pid, []);
+      linksByPoolId.get(pid).push({ matchIdx, slot });
+    });
+  });
+
+  // Pass 2: Sequential fallback for unlinked pools using unclaimed non-BYE slots
+  const unmatchedPools = sidePools.filter((p) => !linksByPoolId.has(Number(p.id)));
+  if (unmatchedPools.length > 0) {
+    const unclaimedSlots = [];
+    r0Matches.forEach((match, matchIdx) => {
+      ['a', 'b'].forEach((slot) => {
+        if (isMatchSlotBye(match, slot)) return;
+        const key = `${matchIdx}:${slot}`;
+        if (!claimedSlots.has(key)) {
+          unclaimedSlots.push({ matchIdx, slot });
+        }
+      });
+    });
+
+    unmatchedPools.forEach((pool, idx) => {
+      if (idx < unclaimedSlots.length) {
+        linksByPoolId.set(Number(pool.id), [unclaimedSlots[idx]]);
+      }
+    });
+  }
+
+  return linksByPoolId;
+}
+
+function getSlotOffsetY(slot) {
+  return slot === 'b' ? SLOT_B_OFFSET : SLOT_A_OFFSET;
+}
+
+function buildSidePoolYMap(sidePools, linksByPoolId, getMatchCenterY, getEvenPoolCenterY) {
+  const yMap = new Map();
+  if (!sidePools.length) return yMap;
+
+  const groupedByMatch = new Map();
+  let allMatched = true;
+
+  sidePools.forEach((pool, idx) => {
+    const targets = linksByPoolId.get(Number(pool.id)) || [];
+    if (!targets.length) {
+      allMatched = false;
+      return;
+    }
+    const primary = targets[0];
+    if (!groupedByMatch.has(primary.matchIdx)) {
+      groupedByMatch.set(primary.matchIdx, []);
+    }
+    groupedByMatch.get(primary.matchIdx).push({
+      pool,
+      slot: primary.slot,
+      order: idx,
+    });
+  });
+
+  if (allMatched && groupedByMatch.size > 0) {
+    groupedByMatch.forEach((items, matchIdx) => {
+      items.sort((a, b) => {
+        if (a.slot !== b.slot) return a.slot === 'a' ? -1 : 1;
+        return a.order - b.order;
+      });
+      const matchCenterY = getMatchCenterY(0, matchIdx);
+      if (items.length === 1) {
+        yMap.set(Number(items[0].pool.id), matchCenterY + getSlotOffsetY(items[0].slot));
+      } else {
+        items.forEach((item, j) => {
+          const offset = (j - (items.length - 1) / 2) * POOL_STEP;
+          yMap.set(Number(item.pool.id), matchCenterY + offset);
+        });
+      }
+    });
+
+    // Guard against any overlap or header clipping in unusual bracket shapes
+    const sortedYs = [...yMap.values()].sort((a, b) => a - b);
+    const hasClipping = sortedYs.length > 0 && sortedYs[0] - POOL_H / 2 < HEADER_H + 4;
+    const hasOverlap = sortedYs.some((y, i) => i > 0 && y - sortedYs[i - 1] < POOL_H + 8);
+    if (!hasClipping && !hasOverlap) {
+      return yMap;
+    }
+    yMap.clear();
+  }
+
+  sidePools.forEach((pool, idx) => {
+    yMap.set(Number(pool.id), getEvenPoolCenterY(idx, sidePools.length));
+  });
+  return yMap;
+}
 
 function MatchNodeCard({ match, isFinal = false, onSelectMatch }) {
   const paName = getParticipantLabel(match.participant_a, match.slot_a_label, match.is_bye);
@@ -221,31 +391,125 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
   // Right rounds run inward from outer round -> SF (same indexing as leftRounds, mirrored in X!)
   const finalMatch = bracket.knockout_rounds?.final?.[0] || null;
   const thirdMatch = bracket.knockout_rounds?.third_place?.[0] || null;
-  const poolsLeft = bracket.pools_left || [];
-  const poolsRight = bracket.pools_right || [];
-  const hasLeftPools = poolsLeft.length > 0;
-  const hasRightPools = poolsRight.length > 0;
+  const rawPoolsLeft = bracket.pools_left || [];
+  const rawPoolsRight = bracket.pools_right || [];
   const hasKO = bracket.has_knockout;
 
+  const allPools = [...rawPoolsLeft, ...rawPoolsRight];
+  const poolsById = new Map(allPools.map((p) => [Number(p.id), p]));
+  const poolsSortedByNameLen = [...allPools].sort(
+    (a, b) => (b.name?.length || 0) - (a.name?.length || 0)
+  );
+
+  // Reconcile pool side when an odd pool count causes a pool to feed exclusively
+  // the opposite side's Round-0 knockout match (e.g. 3, 5, or 7 pools with BYEs).
+  const leftR0Matches = leftRounds[0]?.matches || [];
+  const rightR0Matches = rightRounds[0]?.matches || [];
+  let poolsLeft = rawPoolsLeft;
+  let poolsRight = rawPoolsRight;
+
+  if (allPools.length > 0 && leftR0Matches.length > 0 && rightR0Matches.length > 0) {
+    const feedsLeft = new Set();
+    const feedsRight = new Set();
+
+    leftR0Matches.forEach((m) => {
+      ['a', 'b'].forEach((slot) => {
+        if (isMatchSlotBye(m, slot)) return;
+        const p = findPoolForMatchSlot(m, slot, poolsById, poolsSortedByNameLen);
+        if (p) feedsLeft.add(Number(p.id));
+      });
+    });
+
+    rightR0Matches.forEach((m) => {
+      ['a', 'b'].forEach((slot) => {
+        if (isMatchSlotBye(m, slot)) return;
+        const p = findPoolForMatchSlot(m, slot, poolsById, poolsSortedByNameLen);
+        if (p) feedsRight.add(Number(p.id));
+      });
+    });
+
+    const sortPools = (list) =>
+      [...list].sort((a, b) => (a.sequence || a.id) - (b.sequence || b.id));
+    const reconciledLeft = [];
+    const reconciledRight = [];
+
+    rawPoolsLeft.forEach((p) => {
+      const pid = Number(p.id);
+      if (feedsRight.has(pid) && !feedsLeft.has(pid)) {
+        reconciledRight.push(p);
+      } else {
+        reconciledLeft.push(p);
+      }
+    });
+    rawPoolsRight.forEach((p) => {
+      const pid = Number(p.id);
+      if (feedsLeft.has(pid) && !feedsRight.has(pid)) {
+        reconciledLeft.push(p);
+      } else {
+        reconciledRight.push(p);
+      }
+    });
+
+    poolsLeft = sortPools(reconciledLeft);
+    poolsRight = sortPools(reconciledRight);
+  }
+
+  const hasLeftPools = poolsLeft.length > 0;
+  const hasRightPools = poolsRight.length > 0;
+
+  const leftPoolLinks = resolveSidePoolLinks(
+    poolsLeft,
+    leftR0Matches,
+    poolsById,
+    poolsSortedByNameLen
+  );
+  const rightPoolLinks = resolveSidePoolLinks(
+    poolsRight,
+    rightR0Matches,
+    poolsById,
+    poolsSortedByNameLen
+  );
+
   // Determine vertical geometry
-  const n0Left = leftRounds[0]?.matches.length || 0;
-  const n0Right = rightRounds[0]?.matches.length || 0;
+  const n0Left = leftR0Matches.length;
+  const n0Right = rightR0Matches.length;
   const n0 = Math.max(n0Left, n0Right, 1);
 
-  // If 2 pools feed each round-0 match (BCM Cup style: 8 pools left -> 4 R16 matches)
+  const countMaxPoolsPerMatch = (linksMap) => {
+    const counts = new Map();
+    linksMap.forEach((targets) => {
+      if (!targets.length) return;
+      const mIdx = targets[0].matchIdx;
+      counts.set(mIdx, (counts.get(mIdx) || 0) + 1);
+    });
+    return counts.size ? Math.max(...counts.values()) : 0;
+  };
+
   const maxPoolsOneSide = Math.max(poolsLeft.length, poolsRight.length);
-  const poolsPerFirstMatch = n0 > 0 && maxPoolsOneSide > n0 ? Math.ceil(maxPoolsOneSide / n0) : 1;
+  const maxLinkedPerMatch = Math.max(
+    countMaxPoolsPerMatch(leftPoolLinks),
+    countMaxPoolsPerMatch(rightPoolLinks)
+  );
+  const poolsPerFirstMatch =
+    maxLinkedPerMatch > 0
+      ? maxLinkedPerMatch
+      : n0 > 0 && maxPoolsOneSide > n0
+      ? Math.ceil(maxPoolsOneSide / n0)
+      : 1;
 
   const baseSlotH =
     maxPoolsOneSide > 0
-      ? Math.max(CARD_H + 34, poolsPerFirstMatch * (POOL_H + 14) + 10)
+      ? Math.max(CARD_H + 34, poolsPerFirstMatch * POOL_STEP + 32)
       : CARD_H + 38;
 
-  const minBodyH = Math.max(n0 * baseSlotH, hasKO ? 460 : 220);
+  const minBodyH = Math.max(
+    n0 * baseSlotH,
+    maxPoolsOneSide > 0 ? maxPoolsOneSide * POOL_STEP + 24 : 0,
+    hasKO ? 460 : 220
+  );
   const bodyH = minBodyH;
   const centerMidY = HEADER_H + bodyH / 2;
   const podiumReserve = thirdMatch ? 320 : 230;
-  const totalH = Math.max(HEADER_H + bodyH + 24, centerMidY + CARD_H / 2 + 16 + podiumReserve);
 
   // Y center for match `i` in round `r` (0 = outermost knockout round)
   const getMatchCenterY = (r, i) => {
@@ -255,12 +519,35 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
     return HEADER_H + offsetY + (i + 0.5) * span;
   };
 
-  // Y center for pool `idx` on a side with `count` pools
-  const getPoolCenterY = (idx, count) => {
+  // Fallback Y center for evenly spaced pools (when no Round-0 knockout matches exist)
+  const getEvenPoolCenterY = (idx, count) => {
     if (count <= 0) return HEADER_H + bodyH / 2;
     const step = bodyH / count;
     return HEADER_H + (idx + 0.5) * step;
   };
+
+  const leftPoolYMap = buildSidePoolYMap(
+    poolsLeft,
+    leftPoolLinks,
+    getMatchCenterY,
+    getEvenPoolCenterY
+  );
+  const rightPoolYMap = buildSidePoolYMap(
+    poolsRight,
+    rightPoolLinks,
+    getMatchCenterY,
+    getEvenPoolCenterY
+  );
+
+  const maxPoolBottom = Math.max(
+    0,
+    ...[...leftPoolYMap.values(), ...rightPoolYMap.values()].map((y) => y + POOL_H / 2)
+  );
+  const totalH = Math.max(
+    HEADER_H + bodyH + 24,
+    maxPoolBottom + 24,
+    centerMidY + CARD_H / 2 + 16 + podiumReserve
+  );
 
   // Compute exact X coordinates of every column from Left -> Center -> Right
   let cursorX = 16;
@@ -302,32 +589,33 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
 
   // 1. Left Pools -> Left Round 0 (or Center Final if 2-pool Final-only)
   if (hasLeftPools && leftRounds.length > 0) {
-    const r0Matches = leftRounds[0].matches;
     poolsLeft.forEach((pool, pIdx) => {
-      const targetIdx = Math.min(Math.floor(pIdx / poolsPerFirstMatch), r0Matches.length - 1);
-      const yFrom = getPoolCenterY(pIdx, poolsLeft.length);
-      const yTo =
-        poolsPerFirstMatch === 2
-          ? getMatchCenterY(0, targetIdx) + (pIdx % 2 === 0 ? -16 : 16)
-          : getMatchCenterY(0, targetIdx);
-      pushElbow(
-        leftPoolX + POOL_W,
-        yFrom,
-        leftRoundXs[0],
-        yTo,
-        Boolean(pool.is_completed),
-        `lp-${pIdx}`
-      );
+      const pid = Number(pool.id);
+      const targets = leftPoolLinks.get(pid) || [];
+      const yFrom = leftPoolYMap.get(pid) ?? getEvenPoolCenterY(pIdx, poolsLeft.length);
+      targets.forEach((target, tIdx) => {
+        const yTo = getMatchCenterY(0, target.matchIdx) + getSlotOffsetY(target.slot);
+        pushElbow(
+          leftPoolX + POOL_W,
+          yFrom,
+          leftRoundXs[0],
+          yTo,
+          Boolean(pool.is_completed),
+          `lp-${pid}-${tIdx}`
+        );
+      });
     });
   } else if (hasLeftPools && leftRounds.length === 0 && centerX !== null && finalMatch) {
     poolsLeft.forEach((pool, pIdx) => {
+      const pid = Number(pool.id);
+      const yFrom = leftPoolYMap.get(pid) ?? getEvenPoolCenterY(pIdx, poolsLeft.length);
       pushElbow(
         leftPoolX + POOL_W,
-        getPoolCenterY(pIdx, poolsLeft.length),
+        yFrom,
         centerX,
-        centerMidY - 12,
+        centerMidY + SLOT_A_OFFSET,
         Boolean(pool.is_completed),
-        `lp-final-${pIdx}`
+        `lp-final-${pid}`
       );
     });
   }
@@ -353,32 +641,33 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
 
   // 3. Right Pools -> Right Round 0 (mirrored: Right -> Left)
   if (hasRightPools && rightRounds.length > 0) {
-    const r0Matches = rightRounds[0].matches;
     poolsRight.forEach((pool, pIdx) => {
-      const targetIdx = Math.min(Math.floor(pIdx / poolsPerFirstMatch), r0Matches.length - 1);
-      const yFrom = getPoolCenterY(pIdx, poolsRight.length);
-      const yTo =
-        poolsPerFirstMatch === 2
-          ? getMatchCenterY(0, targetIdx) + (pIdx % 2 === 0 ? -16 : 16)
-          : getMatchCenterY(0, targetIdx);
-      pushElbow(
-        rightPoolX,
-        yFrom,
-        rightRoundXs[0] + CARD_W,
-        yTo,
-        Boolean(pool.is_completed),
-        `rp-${pIdx}`
-      );
+      const pid = Number(pool.id);
+      const targets = rightPoolLinks.get(pid) || [];
+      const yFrom = rightPoolYMap.get(pid) ?? getEvenPoolCenterY(pIdx, poolsRight.length);
+      targets.forEach((target, tIdx) => {
+        const yTo = getMatchCenterY(0, target.matchIdx) + getSlotOffsetY(target.slot);
+        pushElbow(
+          rightPoolX,
+          yFrom,
+          rightRoundXs[0] + CARD_W,
+          yTo,
+          Boolean(pool.is_completed),
+          `rp-${pid}-${tIdx}`
+        );
+      });
     });
   } else if (hasRightPools && rightRounds.length === 0 && centerX !== null && finalMatch) {
     poolsRight.forEach((pool, pIdx) => {
+      const pid = Number(pool.id);
+      const yFrom = rightPoolYMap.get(pid) ?? getEvenPoolCenterY(pIdx, poolsRight.length);
       pushElbow(
         rightPoolX,
-        getPoolCenterY(pIdx, poolsRight.length),
+        yFrom,
         centerX + CENTER_W,
-        centerMidY + 12,
+        centerMidY + SLOT_B_OFFSET,
         Boolean(pool.is_completed),
-        `rp-final-${pIdx}`
+        `rp-final-${pid}`
       );
     });
   }
@@ -500,18 +789,22 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
 
           {/* Left Pools */}
           {hasLeftPools &&
-            poolsLeft.map((pool, pIdx) => (
-              <div
-                key={`pool-l-${pool.id}`}
-                style={{
-                  left: leftPoolX,
-                  top: getPoolCenterY(pIdx, poolsLeft.length) - POOL_H / 2,
-                }}
-                className="absolute"
-              >
-                <PoolNodeCard pool={pool} />
-              </div>
-            ))}
+            poolsLeft.map((pool, pIdx) => {
+              const yCenter =
+                leftPoolYMap.get(Number(pool.id)) ?? getEvenPoolCenterY(pIdx, poolsLeft.length);
+              return (
+                <div
+                  key={`pool-l-${pool.id}`}
+                  style={{
+                    left: leftPoolX,
+                    top: yCenter - POOL_H / 2,
+                  }}
+                  className="absolute"
+                >
+                  <PoolNodeCard pool={pool} />
+                </div>
+              );
+            })}
 
           {/* Left Knockout Matches */}
           {leftRounds.map((rnd, rIdx) =>
@@ -632,18 +925,22 @@ function DivisionBracketCanvas({ bracket, tournament, zoom, onSelectMatch }) {
 
           {/* Right Pools */}
           {hasRightPools &&
-            poolsRight.map((pool, pIdx) => (
-              <div
-                key={`pool-r-${pool.id}`}
-                style={{
-                  left: rightPoolX,
-                  top: getPoolCenterY(pIdx, poolsRight.length) - POOL_H / 2,
-                }}
-                className="absolute"
-              >
-                <PoolNodeCard pool={pool} />
-              </div>
-            ))}
+            poolsRight.map((pool, pIdx) => {
+              const yCenter =
+                rightPoolYMap.get(Number(pool.id)) ?? getEvenPoolCenterY(pIdx, poolsRight.length);
+              return (
+                <div
+                  key={`pool-r-${pool.id}`}
+                  style={{
+                    left: rightPoolX,
+                    top: yCenter - POOL_H / 2,
+                  }}
+                  className="absolute"
+                >
+                  <PoolNodeCard pool={pool} />
+                </div>
+              );
+            })}
         </div>
       </div>
     </div>
